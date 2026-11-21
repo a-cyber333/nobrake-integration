@@ -25,4 +25,14 @@ const snapshot={exists:()=>true,data:()=>added.document};
 const reloaded=readWorkspace(snapshot,'mechanical');
 assert.equal(Object.values(reloaded.data.parts)[0].name,'현가장치');
 assert.equal(applyChange(reloaded,{kind:'addPart',id:'',revision:0,values:{title:'중복 제출'}}).status,409);
+
+electronics.data.log.push({id:'team-meeting',part:'all'},{id:'vcu-meeting',part:'vcu'});
+const removed=applyChange(electronics,{kind:'part',id:'vcu',operation:'delete',revision:0});
+assert.equal(removed.status,200);
+const afterDelete=readWorkspace({exists:()=>true,data:()=>removed.document},'electronics');
+assert.equal(Object.hasOwn(afterDelete.data.parts,'vcu'),false);
+assert.equal(Object.keys(afterDelete.data.parts).length,4);
+assert.equal(afterDelete.data.checks.length,12);
+assert.deepEqual(afterDelete.data.log.map(item=>item.id),['team-meeting']);
+assert.equal(applyChange(afterDelete,{kind:'part',id:'bmic',operation:'delete',revision:0}).status,409);
 console.log('Firebase build and workspace smoke check passed.');

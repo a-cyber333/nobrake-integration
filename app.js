@@ -340,7 +340,17 @@ function edit(kind,id,part) {
   if (id && !item) return;
   const initial=item || {part:part || (kind==='log'?'all':''),date:today()};
   const title=kind==='addPart' ? '파트 추가' : kind==='part' ? partLabel(id)+' 편집' : (id ? recordLabels[kind]+' 상세 및 편집' : tableInfo[kind].add);
-  const canDelete=Boolean(item && recordLabels[kind]);
+  const deletingPart=kind==='part';
+  const canDelete=Boolean(item && (deletingPart || recordLabels[kind]));
+  const deleteName=deletingPart ? partLabel(id) : escape(item?.title);
+  const related=deletingPart ? Object.entries(recordLabels).map(([key,label])=>({
+    label,count:data[key].filter(record=>record.part===id).length
+  })).filter(({count})=>count>0) : [];
+  const deletePrompt=deletingPart
+    ? related.length
+      ? `함께 삭제되는 기록은 ${related.map(({label,count})=>`${label} ${count}건`).join(' · ')}입니다.`
+      : '이 파트의 진행 상태와 담당자 정보가 삭제됩니다.'
+    : '이 기록과 이전 기록이 삭제됩니다.';
   const openedRevision=revision;
   dialog.innerHTML=`<form id="edit-form">
     <div class="dialog-head"><h2 id="editor-title">${title}</h2><button type="button" class="icon-button" data-close aria-label="닫기">${icon('close')}</button></div>
@@ -349,8 +359,8 @@ function edit(kind,id,part) {
     <p class="form-error" role="alert" id="form-error" hidden></p>
     <div class="dialog-foot" id="edit-actions">${canDelete?'<button type="button" class="button delete-trigger" id="ask-delete">삭제</button>':''}<button type="button" class="button" data-close>취소</button><button class="button primary" type="submit">저장</button></div>
     ${canDelete?`<div class="delete-confirm" id="delete-confirm" hidden>
-      <p><strong>‘${escape(item.title)}’ 기록을 삭제할까요?</strong></p>
-      <p>삭제하면 이 기록과 이전 기록을 복구할 수 없습니다.</p>
+      <p><strong>‘${deleteName}’ ${deletingPart?'파트를':'기록을'} 삭제할까요?</strong></p>
+      <p>${deletePrompt} 삭제한 내용은 복구할 수 없습니다.</p>
       <div class="delete-actions"><button type="button" class="button" id="keep-record">돌아가기</button><button type="button" class="button danger" id="delete-record">삭제 확인</button></div>
     </div>`:''}
     </form>`;
@@ -441,8 +451,9 @@ async function commitChange(form,change) {
     ({data,revision}=await response.json());
     setConnection(true,'저장소 연결됨');
     dialog.close();
+    if (deleting && change.kind==='part') location.hash='#/parts';
     render();
-    notify(deleting?'기록을 삭제했습니다.':change.kind==='addPart'?'파트를 추가했습니다.':'변경사항을 저장했습니다.');
+    notify(deleting?(change.kind==='part'?'파트를 삭제했습니다.':'기록을 삭제했습니다.'):change.kind==='addPart'?'파트를 추가했습니다.':'변경사항을 저장했습니다.');
   } catch (problem) {
     error.textContent=problem.message;
     error.hidden=false;

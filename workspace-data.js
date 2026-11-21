@@ -63,7 +63,16 @@ function applyWorkspaceChange(data,change) {
   const {kind,id}=change;
   if (!Object.hasOwn(fields,kind) || typeof id!=='string') return 400;
   if (change.operation==='delete') {
-    if (!id || !Array.isArray(data[kind])) return 400;
+    if (!id) return 400;
+    if (kind==='part') {
+      if (!Object.hasOwn(data.parts,id)) return 404;
+      for (const relatedKind of ['issues','checks','tests','log']) {
+        data[relatedKind]=data[relatedKind].filter(record=>record.part!==id);
+      }
+      delete data.parts[id];
+      return 200;
+    }
+    if (!Array.isArray(data[kind])) return 400;
     const index=data[kind].findIndex(item=>item.id===id);
     if (index<0) return 404;
     data[kind].splice(index,1);
