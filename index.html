@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NoBrake 전자팀 전장 통합 현황">
+  <title>NoBrake 전장 통합</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button class="icon-button menu" id="menu" aria-label="메뉴" aria-expanded="false">☰</button>
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <span class="connection" id="connection" role="status"><i></i> 불러오는 중</span>
+      </header>
+      <main id="main" aria-busy="true"><p class="loading">전장 통합 현황을 불러오는 중입니다.</p></main>
+    </div>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-title"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

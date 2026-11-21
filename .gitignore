@@ -1,0 +1,5 @@
+/dist/
+/outputs/
+/.firebase/
+/.firebaserc
+/firebase-debug.log

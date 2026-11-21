@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function googleUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+
+    function ownEmail(email) {
+      return googleUser() && email == request.auth.token.email.lower();
+    }
+
+    function teamMember() {
+      let path = /databases/$(database)/documents/nobrakeMembers/$(request.auth.token.email.lower());
+      return googleUser()
+        && exists(path) && get(path).data.get('active', false) == true;
+    }
+
+    function accessAdmin() {
+      return googleUser()
+        && get(/databases/$(database)/documents/nobrakeAdmins/$(request.auth.token.email.lower())).data.active == true;
+    }
+
+    function validWorkspace() {
+      let doc = request.resource.data;
+      return doc.keys().hasOnly(['revision', 'payload'])
+        && doc.revision is int
+        && doc.payload is string
+        && doc.payload.size() <= 800000;
+    }
+
+    match /nobrake/{workspace} {
+      function teamWorkspace() {
+        return workspace in ['workspace', 'mechanical'] && teamMember();
+      }
+      allow get: if teamWorkspace();
+      allow create: if teamWorkspace() && validWorkspace() && request.resource.data.revision == 1;
+      allow update: if teamWorkspace() && validWorkspace()
+        && request.resource.data.revision == resource.data.revision + 1;
+    }
+
+    match /nobrakeAdmins/{email} {
+      allow get: if ownEmail(email);
+    }
+
+    match /nobrakeMembers/{email} {
+      function validApproval() {
+        return accessAdmin()
+          && request.resource.data.keys().hasOnly(['active'])
+          && request.resource.data.active == true
+          && get(/databases/$(database)/documents/nobrakeAccessRequests/$(email)).data.status == 'pending'
+          && getAfter(/databases/$(database)/documents/nobrakeAccessRequests/$(email)).data.status == 'approved';
+      }
+      allow create, update: if validApproval();
+    }
+
+    match /nobrakeAccessRequests/{email} {
+      function pendingRequest() {
+        let entry = request.resource.data;
+        return ownEmail(email) && !teamMember()
+          && entry.keys().hasOnly(['status', 'requestedAt'])
+          && entry.status == 'pending'
+          && entry.requestedAt == request.time;
+      }
+
+      function validDecision() {
+        let entry = request.resource.data;
+        return accessAdmin() && resource.data.status == 'pending'
+          && entry.keys().hasOnly(['status', 'requestedAt', 'decidedAt'])
+          && entry.requestedAt == resource.data.requestedAt
+          && entry.decidedAt == request.time
+          && (entry.status == 'rejected' || (entry.status == 'approved'
+            && getAfter(/databases/$(database)/documents/nobrakeMembers/$(email)).data.active == true));
+      }
+
+      allow get: if ownEmail(email) || accessAdmin();
+      allow list: if accessAdmin();
+      allow create: if pendingRequest();
+      allow update: if validDecision() || (resource.data.status == 'rejected' && pendingRequest());
+    }
+  }
+}

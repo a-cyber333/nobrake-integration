@@ -1,0 +1,6 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "nobrake", "fieldPath": "payload", "indexes": [] }
+  ]
+}
