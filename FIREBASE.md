@@ -16,6 +16,12 @@ Firebase 앱은 배포 주소에서 프로젝트 연결 정보를 가져옵니�
 
 운영자 버튼을 활성화하려면 Firestore 콘솔의 `nobrakeAdmins`에 운영자의 Google 이메일을 소문자 문서 ID로 등록하고 `active`를 불리언 `true`로 설정합니다. 운영자는 `nobrakeMembers`에도 활성 상태로 등록돼 있어야 합니다.
 
+## GitHub에서 자동 배포
+
+Pull Request에서는 배포용 파일을 만들고 기본 검사를 실행합니다. `main`에 합쳐진 변경은 같은 검사를 통과한 뒤 Firebase Hosting으로 배포합니다. 운영 기록과 Firestore 규칙은 Hosting 배포에 포함되지 않습니다.
+
+로그인, 접근 요청, Firestore 규칙이나 Firebase 설정 파일이 바뀌면 운영자 검토 전까지 Hosting 배포도 멈춥니다. 검토를 마치고, 필요한 경우 Firestore 규칙과 색인을 먼저 수동 배포하세요. 신뢰하는 커밋에서 `node scripts/check-access-config.mjs`를 실행하고 결과를 GitHub 저장소의 **Actions 변수** `NOBRAKE_ACCESS_SHA256`에 저장한 뒤 **Actions → NoBrake Hosting → Run workflow → main**을 실행하면 Hosting 배포를 다시 시도합니다.
+
 - [Google 로그인 설정](https://firebase.google.com/docs/auth/web/google-signin)
 - [Firebase Hosting 시작하기](https://firebase.google.com/docs/hosting/quickstart)
 - [Firestore 접근 규칙](https://firebase.google.com/docs/firestore/security/get-started)

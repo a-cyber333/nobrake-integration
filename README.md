@@ -27,4 +27,4 @@ Node.js 24 이상에서 실행하고 브라우저로 `http://127.0.0.1:4178/`을
 | 접근 요청·승인 | `firebase-access.js`, `firestore.rules` |
 | Firebase 배포 빌드 | `build-firebase.mjs`, `firebase.json` |
 
-GitHub에 코드를 올리거나 Pull Request를 합치는 작업은 Firebase 운영 사이트 배포와 별도입니다. 운영 사이트 업데이트가 필요할 때 운영자가 [Firebase 배포 안내](FIREBASE.md)를 따릅니다. 운영 데이터, 계정 인증 파일, 배포용 압축 파일은 저장소에 올리지 않습니다.
+`main`에 합친 변경은 빌드와 기본 검사를 통과하면 Firebase Hosting에 배포됩니다. 로그인과 접근 설정이 바뀌는 경우에는 운영자 확인이 필요합니다. [Firebase 배포 안내](FIREBASE.md)를 참고하세요. 운영 데이터, 계정 인증 파일, 배포용 압축 파일은 저장소에 올리지 않습니다.
